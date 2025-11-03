@@ -1,0 +1,8 @@
+# Azure SDK Dependencies
+azure-identity>=1.15.0
+azure-keyvault-secrets>=4.8.0
+azure-ai-formrecognizer>=3.3.0
+azure-core>=1.29.0
+
+# Environment Variables
+python-dotenv>=1.0.0
