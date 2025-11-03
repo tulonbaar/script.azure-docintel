@@ -2,6 +2,57 @@
 
 Project for testing Azure Document Intelligence (OCR) using Azure Key Vault.
 
+## Workflow Diagram
+
+```mermaid
+sequenceDiagram
+    participant Script as Python Script
+    participant AzureAD as Azure AD
+    participant Firewall as IP Firewall
+    participant KeyVault as Key Vault
+    participant DocIntel as Document Intelligence
+
+    Note over Script: Load .env configuration
+    
+    Script->>AzureAD: 1. Authenticate with Service Principal<br/>(CLIENT_ID, CLIENT_SECRET, TENANT_ID)
+    AzureAD-->>Script: Access Token
+    
+    Script->>Firewall: 2. Request to Key Vault<br/>(with Access Token)
+    
+    alt IP Address Allowed
+        Firewall->>KeyVault: Forward request
+        KeyVault->>KeyVault: Verify token & permissions
+        KeyVault-->>Script: 3. Return secrets<br/>(endpoint URL, API key)
+        
+        Script->>Firewall: 4. Request to Document Intelligence<br/>(with API key + document)
+        
+        alt IP Address Allowed
+            Firewall->>DocIntel: Forward request
+            DocIntel->>DocIntel: Process document with OCR<br/>(prebuilt-read model)
+            DocIntel-->>Script: 5. Return OCR result
+            Script->>Script: Display result
+        else IP Address Blocked
+            Firewall-->>Script: ❌ 403 Forbidden<br/>(IP not in allowlist)
+            Note over Script: Error: Cannot connect to<br/>Document Intelligence
+        end
+        
+    else IP Address Blocked
+        Firewall-->>Script: ❌ 403 Forbidden<br/>(IP not in allowlist)
+        Note over Script: Error: Cannot connect to<br/>Key Vault
+    end
+```
+
+### Workflow Steps:
+
+1. **Authentication** - Script authenticates to Azure AD using Service Principal credentials
+2. **IP Filtering (Key Vault)** - Azure firewall checks if client IP is allowed to access Key Vault
+3. **Secret Retrieval** - If IP is allowed, script retrieves Document Intelligence endpoint and API key from Key Vault
+4. **IP Filtering (Document Intelligence)** - Azure firewall checks if client IP is allowed to access Document Intelligence
+5. **OCR Processing** - If IP is allowed, document is sent for analysis and OCR results are returned
+
+### Security Note:
+Both Key Vault and Document Intelligence can have IP filtering enabled. Your public IP address must be added to the firewall rules of both services for the script to work properly.
+
 ## Project Structure
 
 ```
