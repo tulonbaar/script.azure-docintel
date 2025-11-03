@@ -6,85 +6,85 @@ from azure.core.exceptions import HttpResponseError
 from azure.ai.formrecognizer import DocumentAnalysisClient
 from azure.core.credentials import AzureKeyCredential
 
-# Załaduj zmienne środowiskowe z pliku .env
+# Load environment variables from .env file
 load_dotenv()
 
 # --------------------------------------------------------------------
-# 1. KONFIGURACJA - POBIERANE Z PLIKU .ENV
+# 1. CONFIGURATION - LOADED FROM .ENV FILE
 # --------------------------------------------------------------------
-# Dane konta serwisowego (Service Principal)
+# Service Principal credentials
 CLIENT_ID = os.getenv("CLIENT_ID")
 CLIENT_SECRET = os.getenv("CLIENT_SECRET")
 TENANT_ID = os.getenv("TENANT_ID")
 
-# Nazwa Key Vault (bez https://...vault.azure.net)
+# Key Vault name (without https://...vault.azure.net)
 KEY_VAULT_NAME = os.getenv("KEY_VAULT_NAME")
 
-# Nazwy sekretów w Key Vault
+# Secret names in Key Vault
 ADI_ENDPOINT_SECRET_NAME = os.getenv("ADI_ENDPOINT_SECRET_NAME")
 ADI_KEY_SECRET_NAME = os.getenv("ADI_KEY_SECRET_NAME")
 
-# Ścieżka do dokumentu, który chcesz analizować
+# Path to the document you want to analyze
 PATH_TO_DOCUMENT = os.getenv("PATH_TO_DOCUMENT")
 # --------------------------------------------------------------------
 
-# Budowanie adresu URL dla Key Vault
+# Build Key Vault URL
 key_vault_url = f"https://{KEY_VAULT_NAME}.vault.azure.net"
 
 try:
-    print(f"Logowanie do Azure AD jako Service Principal...")
-    # 2. Logowanie do Azure AD przy użyciu Service Principal
+    print(f"Authenticating to Azure AD as Service Principal...")
+    # 2. Authenticate to Azure AD using Service Principal
     credential = ClientSecretCredential(
         tenant_id=TENANT_ID,
         client_id=CLIENT_ID,
         client_secret=CLIENT_SECRET
     )
 
-    print(f"Łączenie z Key Vault: {key_vault_url}")
-    # 3. Łączenie się z Key Vault
+    print(f"Connecting to Key Vault: {key_vault_url}")
+    # 3. Connect to Key Vault
     kv_client = SecretClient(vault_url=key_vault_url, credential=credential)
 
-    # 4. Pobieranie sekretów (Endpoint i Klucz) z Key Vault
-    print(f"Pobieranie sekretu: {ADI_ENDPOINT_SECRET_NAME}...")
+    # 4. Retrieve secrets (Endpoint and Key) from Key Vault
+    print(f"Retrieving secret: {ADI_ENDPOINT_SECRET_NAME}...")
     adi_endpoint = kv_client.get_secret(ADI_ENDPOINT_SECRET_NAME).value
 
-    print(f"Pobieranie sekretu: {ADI_KEY_SECRET_NAME}...")
+    print(f"Retrieving secret: {ADI_KEY_SECRET_NAME}...")
     adi_key = kv_client.get_secret(ADI_KEY_SECRET_NAME).value
 
-    print("Sekrety pobrane pomyślnie.")
+    print("Secrets retrieved successfully.")
 
-    # 5. Łączenie się z Document Intelligence (ADI)
-    print(f"\nŁączenie z ADI (Document Intelligence) pod adresem: {adi_endpoint[:30]}...")
+    # 5. Connect to Document Intelligence (ADI)
+    print(f"\nConnecting to ADI (Document Intelligence) at: {adi_endpoint[:30]}...")
     document_analysis_client = DocumentAnalysisClient(
         endpoint=adi_endpoint, 
         credential=AzureKeyCredential(adi_key)
     )
 
-    # 6. Wysyłanie dokumentu do analizy (OCR)
-    # Używamy modelu "prebuilt-read" do czystego OCR
-    print(f"Wysyłanie dokumentu '{PATH_TO_DOCUMENT}' do analizy OCR...")
+    # 6. Send document for OCR analysis
+    # Using "prebuilt-read" model for pure OCR
+    print(f"Sending document '{PATH_TO_DOCUMENT}' for OCR analysis...")
     with open(PATH_TO_DOCUMENT, "rb") as f:
         poller = document_analysis_client.begin_analyze_document(
             "prebuilt-read", document=f
         )
     
-    # Czekanie na zakończenie analizy
+    # Wait for analysis to complete
     result = poller.result()
 
-    print("\n--- WYNIK ANALIZY OCR ---")
-    # Wyświetlanie pełnej treści rozpoznanej na dokumencie
+    print("\n--- OCR ANALYSIS RESULT ---")
+    # Display full recognized text from document
     print(result.content)
-    print("-------------------------")
+    print("---------------------------")
 
-    # (Opcjonalnie) Możesz też iterować po stronach
+    # (Optional) You can also iterate through pages
     # for page in result.pages:
-    #     print(f"--- Strona {page.page_number} ---")
+    #     print(f"--- Page {page.page_number} ---")
     #     for line in page.lines:
     #         print(f"  {line.content}")
 
 except HttpResponseError as e:
-    print(f"\nBŁĄD: Nie można połączyć się z zasobem Azure.")
-    print(f"Sprawdź, czy Twoje IP jest dodane do firewalla Key Vault / ADI.")
-    print(f"Szczegóły błędu: {e.message}")
+    print(f"\nERROR: Cannot connect to Azure resource.")
+    print(f"Check if your IP is added to the Key Vault / ADI firewall.")
+    print(f"Error details: {e.message}")
 except Exception as e:
-    print(f"\nWystąpił nieoczekiwany błąd: {e}")
+    print(f"\nAn unexpected error occurred: {e}")

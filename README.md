@@ -1,23 +1,23 @@
 # Azure Document Intelligence Tests
 
-Projekt do testowania Azure Document Intelligence (OCR) z użyciem Azure Key Vault.
+Project for testing Azure Document Intelligence (OCR) using Azure Key Vault.
 
-## Struktura projektu
+## Project Structure
 
 ```
 azure-docintel-tests/
-├── .venv/                    # Środowisko wirtualne (automatycznie utworzone)
+├── .venv/                    # Virtual environment (automatically created)
 ├── python/
-│   ├── analyze-doc.py        # Główny skrypt OCR
-│   └── requirements.txt      # Zależności projektu
-└── .gitignore               # Pliki ignorowane przez Git
+│   ├── analyze-doc.py        # Main OCR script
+│   └── requirements.txt      # Project dependencies
+└── .gitignore               # Files ignored by Git
 ```
 
-## Instalacja i konfiguracja
+## Installation and Configuration
 
-### 1. Aktywacja środowiska wirtualnego
+### 1. Virtual Environment Activation
 
-Środowisko zostało automatycznie skonfigurowane przez VS Code. Upewnij się, że używasz interpretera z `.venv`:
+The environment has been automatically configured by VS Code. Make sure you're using the interpreter from `.venv`:
 
 **PowerShell:**
 ```powershell
@@ -29,52 +29,52 @@ azure-docintel-tests/
 .\.venv\Scripts\activate.bat
 ```
 
-### 2. Instalacja zależności
+### 2. Install Dependencies
 
 ```powershell
 pip install -r python/requirements.txt
 ```
 
-### 3. Konfiguracja
+### 3. Configuration
 
-Skopiuj plik `.env.example` jako `.env` i wypełnij go własnymi danymi:
+Copy the `.env.example` file as `.env` and fill it with your own data:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Następnie edytuj `.env` i uzupełnij:
-- `CLIENT_ID` - ID aplikacji (Service Principal)
-- `CLIENT_SECRET` - Sekret aplikacji
-- `TENANT_ID` - ID dzierżawy Azure AD
-- `KEY_VAULT_NAME` - Nazwa Key Vault
-- `PATH_TO_DOCUMENT` - Ścieżka do dokumentu do analizy
+Then edit `.env` and fill in:
+- `CLIENT_ID` - Application ID (Service Principal)
+- `CLIENT_SECRET` - Application secret
+- `TENANT_ID` - Azure AD tenant ID
+- `KEY_VAULT_NAME` - Key Vault name
+- `PATH_TO_DOCUMENT` - Path to document for analysis
 
-**WAŻNE:** Plik `.env` zawiera wrażliwe dane i jest ignorowany przez Git!
+**IMPORTANT:** The `.env` file contains sensitive data and is ignored by Git!
 
-## Uruchomienie
+## Usage
 
 ```powershell
 python python/analyze-doc.py
 ```
 
-## Wymagania
+## Requirements
 
-- Python 3.8 lub nowszy
-- Konto Azure z:
+- Python 3.8 or newer
+- Azure account with:
   - Azure Key Vault
   - Azure Document Intelligence (Form Recognizer)
-  - Service Principal z odpowiednimi uprawnieniami
+  - Service Principal with appropriate permissions
 
-## Zależności
+## Dependencies
 
-- `azure-identity` - Uwierzytelnianie w Azure
-- `azure-keyvault-secrets` - Dostęp do Key Vault
+- `azure-identity` - Azure authentication
+- `azure-keyvault-secrets` - Key Vault access
 - `azure-ai-formrecognizer` - Document Intelligence (OCR)
-- `azure-core` - Podstawowe funkcje Azure SDK
+- `azure-core` - Core Azure SDK functionality
 
-## Bezpieczeństwo
+## Security
 
-⚠️ **UWAGA:** Nie commituj pliku z rzeczywistymi danymi uwierzytelniającymi do repozytorium!
+⚠️ **WARNING:** Do not commit files with actual authentication credentials to the repository!
 
-Rozważ użycie zmiennych środowiskowych lub pliku `.env` (dodanego do `.gitignore`).
+Consider using environment variables or a `.env` file (added to `.gitignore`).
