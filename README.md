@@ -37,12 +37,20 @@ pip install -r python/requirements.txt
 
 ### 3. Konfiguracja
 
-Edytuj `python/analyze-doc.py` i wypełnij sekcję konfiguracji:
+Skopiuj plik `.env.example` jako `.env` i wypełnij go własnymi danymi:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Następnie edytuj `.env` i uzupełnij:
 - `CLIENT_ID` - ID aplikacji (Service Principal)
 - `CLIENT_SECRET` - Sekret aplikacji
 - `TENANT_ID` - ID dzierżawy Azure AD
 - `KEY_VAULT_NAME` - Nazwa Key Vault
 - `PATH_TO_DOCUMENT` - Ścieżka do dokumentu do analizy
+
+**WAŻNE:** Plik `.env` zawiera wrażliwe dane i jest ignorowany przez Git!
 
 ## Uruchomienie
 
