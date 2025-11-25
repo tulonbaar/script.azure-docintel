@@ -72,26 +72,55 @@ The environment has been automatically configured by VS Code. Make sure you're u
 
 **PowerShell:**
 ```powershell
-.\.venv\Scripts\Activate.ps1
+python3 -m venv .venv && .\.venv\Scripts\Activate.ps1
 ```
 
 **CMD:**
 ```cmd
-.\.venv\Scripts\activate.bat
+python3 -m venv .venv && .\.venv\Scripts\activate.bat
+```
+
+**Bash (Linux/Mac):**
+```bash
+python3 -m venv .venv && source .venv/bin/activate
 ```
 
 ### 2. Install Dependencies
 
+#### Using pip
+**PowerShell:**
 ```powershell
-pip install -r python/requirements.txt
+pip install -r requirements.txt
+```
+
+**Bash (Linux/Mac):**
+```bash
+pip install -r requirements.txt
+```
+
+#### Using uv
+**PowerShell:**
+```powershell
+uv install -r requirements.txt
+```
+
+**Bash (Linux/Mac):**
+```bash
+uv install -r requirements.txt
 ```
 
 ### 3. Configuration
 
 Copy the `.env.example` file as `.env` and fill it with your own data:
 
+**PowerShell:**
 ```powershell
 Copy-Item .env.example .env
+```
+
+**Bash (Linux/Mac):**
+```bash
+cp .env.example .env
 ```
 
 Then edit `.env` and fill in:
@@ -105,8 +134,16 @@ Then edit `.env` and fill in:
 
 ## Usage
 
+**PowerShell:**
 ```powershell
-python python/analyze-doc.py
+python3 analyze-doc.py
+python3 test-kv.py
+```
+
+**Bash (Linux/Mac):**
+```bash
+python3 analyze-doc.py
+python3 test-kv.py
 ```
 
 ## Requirements
