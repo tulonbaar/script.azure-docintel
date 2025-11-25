@@ -166,3 +166,23 @@ python3 test-kv.py
 ⚠️ **WARNING:** Do not commit files with actual authentication credentials to the repository!
 
 Consider using environment variables or a `.env` file (added to `.gitignore`).
+
+## Troubleshooting
+- Ensure your public IP is added to the firewall rules of both Key Vault and Document Intelligence.
+
+```bash
+Inner error: {
+    "code": "ForbiddenByFirewall"
+}
+```
+
+- Verify that the Service Principal has the necessary permissions to access Key Vault and Document Intelligence.
+
+```bash
+Inner error: {
+    "code": "ForbiddenByRbac"
+}
+```
+
+## License
+This project is licensed under the MIT License. See the LICENSE file for details. Feel free to use and modify the code as you wish.
